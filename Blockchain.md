@@ -1,52 +1,89 @@
 ## Overview
 
-This repository explores the deployment and management of blockchain technologies within Kubernetes environments. The primary focus is on creating an **Avalanche Subnet** and deploying it on the Kubernetes cluster. Kubernetes provides robust tools for automating deployment, monitoring, and managing long-running, stateful blockchain nodes, ensuring reliability and operational consistency.
+This repository explores the integration of blockchain infrastructure with cloud-based Kubernetes environments. The focus is on creating a **stateful Avalanche Node** for hosting and interacting with the Avalanche blockchain and a **dedicated Avalanche CLI environment** for managing Avalanche Subnets and related operations.
 
 ---
 
-## Why Deploy Blockchain Nodes on Kubernetes?
+## Why Blockchain in GitOps-Lab?
 
-While blockchain nodes are stateful and not designed for dynamic scaling, Kubernetes provides significant advantages for managing their lifecycle:
+The inclusion of Avalanche infrastructure in the GitOps-Lab repository enables:
 
-- **Deployment Automation**:
-  - Simplifies the initial deployment and updates to blockchain nodes.
-- **Stateful Node Management**:
-  - Kubernetes StatefulSets and Persistent Volumes ensure stable storage and networking for blockchain nodes.
-- **High Availability**:
-  - Ensures blockchain nodes recover automatically from failures.
-- **Centralized Monitoring**:
-  - Leverages tools like Prometheus and Grafana for observability.
+- **Stateful Blockchain Operations**:
+  - Deploying a reliable Avalanche Node to participate in the Avalanche network.
+- **Administrative Flexibility**:
+  - Creating a dedicated Avalanche CLI environment for manual operations, such as Subnet creation and network management.
+- **Infrastructure Automation**:
+  - Ensuring consistent deployment and management of blockchain components using GitOps principles.
 
 ---
 
 ## Planned Setup
 
-1. **StatefulSets for Node Deployment**:
-   - Blockchain nodes will be deployed using StatefulSets to provide persistent identities and stable storage.
-2. **Persistent Volumes**:
-   - Persistent Volumes (PVs) will be used to store ledger data and other node-specific information.
-3. **Manual Scaling**:
-   - Node scaling will be managed manually or through CI/CD pipelines.
-4. **CI/CD Pipeline Integration**:
-   - Updates and deployments will be managed through automated pipelines to ensure consistency.
+### 1. Stateful Avalanche Node
+
+The Avalanche Node will be deployed as a **StatefulSet** in the Kubernetes cluster to ensure data persistence and network stability.
+
+- **Features**:
+  - Persistent storage for blockchain data using Kubernetes Persistent Volumes (PVs).
+  - Stable network identity for seamless participation in the Avalanche network.
+  - High availability to ensure consistent operation in the blockchain ecosystem.
+
+- **Use Cases**:
+  - Validating transactions on the Avalanche network.
+  - Serving as the foundation for deploying and managing custom Subnets.
+
+### 2. Avalanche CLI Environment
+
+A dedicated Kubernetes pod will host the Avalanche CLI, providing a stable environment for managing Subnets and performing administrative tasks.
+
+- **Features**:
+  - Accessible via SSH for manual operations.
+  - Preconfigured with necessary tools and permissions to interact with the Avalanche network.
+  - Ensures a consistent and isolated workspace for Subnet management.
+
+- **Use Cases**:
+  - Creating, configuring, and managing Avalanche Subnets.
+  - Running Avalanche network operations directly within the Kubernetes cluster.
 
 ---
 
-## Benefits of Kubernetes for Blockchain Nodes
+## Benefits of Kubernetes Integration
 
-- **Managability**:
-  - Simplifies node deployment and updates across environments.
-- **High Availability**:
-  - Ensures nodes recover quickly from failures with minimal manual intervention.
-- **Monitoring and Metrics**:
-  - Provides real-time insights into node performance and resource usage.
-- **Version Control**:
-  - Ensures consistent configurations across environments using Helm and Terraform.
+1. **Stateful Workloads**:
+   - Kubernetes StatefulSets provide a robust way to manage blockchain nodes with persistent storage and stable identities.
+2. **Flexibility and Automation**:
+   - The Avalanche CLI environment simplifies Subnet management and reduces setup overhead.
+3. **Operational Consistency**:
+   - All deployments are managed using GitOps principles, ensuring traceability and reproducibility.
+
+---
+
+## Implementation Approach
+
+### Avalanche Node
+
+The Avalanche Node will be deployed using a Kubernetes StatefulSet:
+
+- **Storage**:
+  - Persistent Volumes (PVs) will store blockchain data to prevent data loss during restarts.
+- **Networking**:
+  - Each node will have a stable network identity for consistent operation in the Avalanche ecosystem.
+
+### Avalanche CLI Environment
+
+The Avalanche CLI environment will be a single pod configured with:
+
+- **Persistent Storage**:
+  - Ensures CLI configurations and logs are retained across sessions.
+- **SSH Access**:
+  - Provides a secure method for interacting with the CLI environment.
+- **Cluster Integration**:
+  - Full access to Kubernetes resources for advanced operations.
 
 ---
 
 ## Additional Resources
 
 - [Avalanche Documentation](https://docs.avax.network/)
-- [Avalanche Subnets Overview](https://docs.avax.network/subnets)
 - [Kubernetes StatefulSets](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/)
+- [GitOps Principles](https://www.gitops.tech/)
