@@ -1,10 +1,6 @@
-# Terraform Notes
+## What is Terraform
 
 Terraform is an open-source infrastructure as code (IaC) tool developed by HashiCorp. It enables users to define and provision data center infrastructure using a high-level configuration language.
-
----
-
-## What is Terraform?
 
 Terraform allows you to define both cloud and on-premises resources in human-readable configuration files that you can version, reuse, and share. With Terraform, you can use a consistent workflow to provision and manage all of your infrastructure throughout its lifecycle.
 
