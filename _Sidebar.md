@@ -1,3 +1,4 @@
+- [Home](Home)
 - [Intro](Intro)
 - [Kubernetes](Kubernetes)
 - [Minikube](Minikube)
