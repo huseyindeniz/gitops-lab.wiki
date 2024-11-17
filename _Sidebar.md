@@ -1,5 +1,4 @@
 - [Home](Home)
-- [Intro](Intro)
 - [Kubernetes](Kubernetes)
 - [Minikube](Minikube)
 - [Terraform](Terraform)
