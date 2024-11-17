@@ -200,3 +200,6 @@ Sets the log level to DEBUG for detailed logging.
 
 --- 
 
+## References
+
+- [Terraform Documentation](https://developer.hashicorp.com/terraform)
