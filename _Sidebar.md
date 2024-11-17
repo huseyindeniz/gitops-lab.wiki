@@ -17,3 +17,4 @@
 - [DAPR](DAPR)
 - [DDD + EF Core Code First](DDD-with-ef-core)
 - [BDD](BDD)
+- [AI/ML Workloads](AI-ML-Workloads)
