@@ -198,6 +198,32 @@ Sets the log level to DEBUG for detailed logging.
 
 - **Terraform**: Can manage resources across various cloud providers and services using a single configuration.
 
+---
+
+**Note**: Terraform retrieves the Kubernetes `kubectl` context from the provider configuration using the following section:
+
+```hcl
+provider "kubernetes" {
+  config_path    = var.kubeconfig_path
+  config_context = var.kubeconfig_context
+}
+```
+
+This configuration allows you to select different Kubernetes contexts by setting the appropriate values for `config_path` and `config_context`. As a result, you can apply changes to the specific cluster you want to manage.
+
+For example, you can add Kubernetes contexts for multiple clusters, such as:
+
+- **AWS EKS** (Elastic Kubernetes Service)
+- **Azure AKS** (Azure Kubernetes Service)
+- **Google GKE** (Google Kubernetes Engine)
+- **DigitalOcean DOKS** (DigitalOcean Kubernetes Service)
+- **Local Minikube Clusters**:
+  - Minikube on WSL
+  - Minikube on Windows
+
+By specifying the desired context in the `config_context` value, you can seamlessly manage resources across these clusters using Terraform.
+
+
 --- 
 
 ## References
