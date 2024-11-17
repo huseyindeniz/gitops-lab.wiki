@@ -43,15 +43,15 @@
   - **Purpose**: A command-line tool for managing Azure resources, including Azure Kubernetes Service (AKS).
   - **Why**: Simplifies the management of AKS clusters by providing commands for provisioning, scaling, and maintenance.
 
-- **AWS CLI**:
+- **AWS CLI (aws)**:
   - **Purpose**: A command-line tool for managing AWS resources, including Elastic Kubernetes Service (EKS).
   - **Why**: Provides commands for provisioning, updating, and scaling EKS clusters as part of the broader AWS ecosystem.
 
-- **gcloud CLI**:
+- **gcloud CLI (gcloud)**:
   - **Purpose**: A command-line tool for managing Google Cloud resources, including Google Kubernetes Engine (GKE).
   - **Why**: Enables efficient management of GKE clusters with commands for provisioning, scaling, and monitoring.
 
-- **doctl CLI**:
+- **doctl CLI (doctl)**:
   - **Purpose**: A command-line tool for managing DigitalOcean resources, including DigitalOcean Kubernetes Service (DOKS).
   - **Why**: Facilitates the setup and management of DOKS clusters, offering commands for cluster provisioning, updates, and resource scaling.
 
