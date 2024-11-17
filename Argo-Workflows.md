@@ -27,28 +27,39 @@ Argo Workflows is an open-source, container-native workflow engine for orchestra
 
 ## Installation
 
-To install Argo Workflows, apply the following manifest to your Kubernetes cluster:
+### Terraform-Based Installation
 
-```bash
-kubectl create namespace argo
-kubectl apply -n argo -f https://raw.githubusercontent.com/argoproj/argo-workflows/stable/manifests/install.yaml
+To install Argo Workflows using Terraform, use the following configuration:
+
+```hcl
+resource "helm_release" "argo_workflows" {
+  name       = "argo-workflows"
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argo-workflows"
+  namespace  = "argo"
+
+  # Optional: Specify the chart version
+  # version = "0.18.0"
+
+  # Optional: Provide custom values
+  values = [file("${path.module}/values/argo-workflows-values.yaml")]
+
+  # Optional: Additional settings
+  atomic          = true
+  cleanup_on_fail = true
+}
 ```
 
-This command creates the `argo` namespace and deploys the necessary components.
+### Explanation
 
----
-
-## Accessing the Argo UI
-
-Argo Workflows provides a web-based user interface for managing and visualizing workflows. To access the Argo UI:
-
-```bash
-kubectl -n argo port-forward deployment/argo-server 2746:2746
-```
-
-Then, navigate to `https://localhost:2746` in your web browser. Note that the URL uses `https`, and due to the self-signed certificate, you may need to accept a security warning.
-
-TODO: Install Argo Workflows via terraform
+- **name**: The release name for the Helm chart.
+- **repository**: The URL of the Argo Helm chart repository.
+- **chart**: The name of the chart to install.
+- **namespace**: The Kubernetes namespace where Argo Workflows will be deployed. Ensure this namespace exists or create it using Terraform's `kubernetes_namespace` resource.
+- **version** (optional): The specific version of the chart to install. If omitted, the latest version is used.
+- **values** (optional): Path to a YAML file containing custom configuration values for the chart.
+- **atomic** (optional): If set to `true`, the installation process will roll back changes in case of a failure.
+- **cleanup_on_fail** (optional): If set to `true`, failed releases are cleaned up automatically.
 
 ---
 
