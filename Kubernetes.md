@@ -395,6 +395,7 @@ kubectl top pods -n {namespace}
 kubectl top nodes  
 ```
 
+---
 
 ## References
 
