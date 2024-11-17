@@ -1,5 +1,3 @@
-# Argo CD Notes
-
 ## What is Argo CD?
 
 Argo CD is a declarative, GitOps continuous delivery tool for Kubernetes that allows you to manage your Kubernetes applications through Git repositories. It provides a web UI for visualizing and managing application deployments and synchronization.
