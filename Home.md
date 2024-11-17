@@ -1,5 +1,3 @@
-# Intro
-
 ## What We Need & Why We Need Them
 
 - **Docker**:
