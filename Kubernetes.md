@@ -1,271 +1,401 @@
 ## What is Kubernetes
 
-Kubernetes is an open-source platform for orchestrating containers (typically Docker containers). It manages the lifecycle and networking of containers that are scheduled to run.
+Kubernetes is an open-source platform for orchestrating containers (typically Docker containers). It manages the lifecycle, networking, and scheduling of containers to ensure they run efficiently and reliably.
 
-The basic Kubernetes components for developers
+---
 
-## Nodes
+## Kubernetes Architecture
 
-Nodes in a Kubernetes cluster are Virtual Machines or physical hardware. It's where Kubernetes actually runs your containers. There are typically 2 types of Node
+### Nodes
 
-- **The master node**: Contains all the "control plane" services required to run a cluster. Typically the master node only handles this management access, and doesn't run any of your containerised app workloads.
-- **Worker nodes**: These are used to run your applications. which are used to run your applications. A single node can run many containers, depending on the resource constraints (memory, CPU etc) of the node
+Nodes in a Kubernetes cluster are Virtual Machines (VMs) or physical machines where Kubernetes runs your containers. There are two types of nodes:
 
-![k8s nodes](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_nodes.svg)
+- **Master Node**: Contains all the "control plane" services required to manage the cluster. It orchestrates workloads but typically does not run application containers.
+- **Worker Nodes**: Run your application workloads. Each worker node can host multiple containers, depending on its resource constraints (memory, CPU, etc.).
 
-**Additional Details**
+![Kubernetes Nodes](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_nodes.svg)
 
-- **Kubelet**: Each node runs a Kubelet, which is an agent that ensures the containers described in PodSpecs are running and healthy.
-- **Taints and Tolerations**: These are used to control which Pods can be scheduled on a node. Taints apply to nodes, and tolerations apply to Pods, helping to ensure Pods are only scheduled on appropriate nodes.
+**Additional Details**:
+- **Kubelet**: Each node runs a Kubelet, an agent that ensures the containers described in PodSpecs are running and healthy.
+- **Taints and Tolerations**: Used to control which Pods can be scheduled on a node. Taints apply to nodes, and tolerations apply to Pods, ensuring Pods are only scheduled on appropriate nodes.
 
-## Pods
+---
 
-To run your application in Kubernetes, you package it into a container (typically a Docker container) and ask Kubernetes to run it. A pod is the smallest unit that you can ask Kubernetes to run. It contains one or more containers. When a pod is deployed or killed, all of the containers inside it are started or killed together.
+### Pods and Deployments
 
-What is relatively common is having "supporting" containers deployed alongside the "main" container in a pod, using the sidecar pattern. These sidecar containers handle cross-cutting concerns for the main application. For example, they might act like a proxy and handle authentication for the main app, handle service discovery and service-mesh behaviours, or act as a sink for application performance monitoring.
+#### Pods
 
-![k8s pods](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_pods.svg)
+Pods are the smallest unit in Kubernetes that you can deploy. They represent a single instance of a running process in the cluster and may contain one or more containers.
 
-Pods are a collection of containers that Kubernetes schedules as a single unit. Initially your pods will likely contain a single container, one for each API or app you're deploying.
+![Kubernetes Pods](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_pods.svg)
 
-**Additional Details**
+- **Sidecar Pattern**: Often, Pods contain "sidecar" containers alongside the main container to handle cross-cutting concerns such as logging, authentication, or service discovery.
 
-- **Pod Lifecycle**: A Pod’s lifecycle starts from Pending and can go through several phases, including Running, Succeeded, and Failed. Understanding these phases is crucial for debugging and managing applications.
-- **Init Containers**: These are special containers that run before app containers in a pod. They can be used to set up some preconditions before your main application containers start.
+#### Deployments
 
-## Deployments
+Deployments manage the lifecycle of Pods. They define the desired state for Pods and ensure the cluster maintains that state.
 
-k8s orchestration is primarily about two things:
+![Kubernetes Deployment](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_deployment.gif)
 
-- Managing the lifetime of containers
-- Managing the communication between containers
+**Key Features**:
+- **Declarative Approach**: Define how Pods should be deployed, which images to use, and how many replicas to run.
+- **Rolling Updates**: Enable gradual rollout of new application versions, minimizing downtime.
+- **Rollbacks**: Quickly revert to a previous deployment version if issues arise.
 
-Deployments in Kubernetes are related to the first of those points, managing the lifetime of containers. You can think of a deployment as a set of declarative statements about how to deploy a pod, and how Kubernetes should manage it.
+**Additional Details**:
+- **Pod Lifecycle**: Pods transition through phases like Pending, Running, and Failed. Understanding these phases is crucial for debugging.
+- **Init Containers**: Special containers that run before the main containers in a Pod to set up preconditions.
+- **Replicas**: Deployments allow you to define the desired number of Pod replicas to ensure high availability.
 
-![k8s deployment](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_deployment.gif)
+---
 
-Deployments are used to define how Pods are deployed, which Docker images they should use, how many replicas should be running, and so on. They represent the desired state for the cluster, which Kubernetes works to maintain.
+## Application Configuration and Secrets
 
-**Additional Details**
+### ConfigMaps
 
-- **Rolling Updates**: Deployments allow for rolling updates, where new versions of the application can be gradually rolled out to avoid downtime. Kubernetes manages the process, ensuring that some Pods are always running during the update.
-- **Rollbacks**: If a new deployment causes issues, Kubernetes can roll back to a previous version, ensuring the stability of your application.
+ConfigMaps store non-sensitive configuration data in key-value pairs. They can be consumed by Pods as environment variables, command-line arguments, or configuration files.
 
-## Services
+### Secrets
 
-A service acts as an internal load-balancer for the pods. Pods talk to other pods via services, instead of contacting them directly.
+Secrets are designed for sensitive data like passwords and tokens. They provide secure storage and access by encrypting the data.
 
-![k8s service](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_service.svg)
+**Key Differences**:
+- Use ConfigMaps for application configuration.
+- Use Secrets for sensitive information requiring encryption.
 
-**Additional Details**
+---
 
-- **Types of Services**:
-  - **ClusterIP**: The default type, which exposes the service on an internal IP in the cluster. This is only accessible within the cluster.
-  - **NodePort**: Exposes the service on each node’s IP at a static port. Accessible from outside the cluster by `<NodeIP>:<NodePort>`.
-  - **LoadBalancer**: Exposes the service externally using a cloud provider’s load balancer.
-  - **ExternalName**: Maps the service to a DNS name by returning a CNAME record.
-- **Selectors**: Services use selectors to match Pods with specific labels. This allows them to route traffic to the appropriate Pods.
+## Networking
 
-## Ingresses
+### Services
 
-An Ingress exposes HTTP endpoints for a service that clients can call. HTTP requests to the endpoint are forwarded by the Ingress to the associated service on a node, which passes the request to the Pod.
+A Service defines a logical set of Pods and provides a policy for accessing them. It acts as an internal load balancer within the cluster.
 
-![k8s ingress](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_ingress.svg)
+![Kubernetes Service](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_service.svg)
 
-**Additional Details**
+**Types of Services**:
+- **ClusterIP**: Exposes the service on an internal IP accessible only within the cluster.
+- **NodePort**: Exposes the service on each node’s IP at a static port.
+- **LoadBalancer**: Exposes the service externally using a cloud provider’s load balancer.
+- **ExternalName**: Maps the service to a DNS name.
 
-- **Ingress Controller**: To actually implement the Ingress rules, you need an Ingress Controller, which is a specialized load balancer for managing Ingress resources.
-- **Ingress vs Service**: While a Service typically operates at Layer 4 (TCP/UDP), an Ingress operates at Layer 7 (HTTP/HTTPS), providing more advanced routing capabilities.
+### Ingresses
 
-## ConfigMaps and Secrets
+An Ingress exposes HTTP(S) routes to services, enabling external access to the cluster. It operates at Layer 7 (HTTP/HTTPS) and provides advanced routing capabilities.
 
-**ConfigMaps**
+![Kubernetes Ingress](https://raw.githubusercontent.com/huseyindeniz/gitops-lab/main/docs/images/k8s/k8s_ingress.svg)
 
-ConfigMaps are used to store non-sensitive configuration data in key-value pairs. They can be consumed by Pods as environment variables, command-line arguments, or configuration files.
+**Additional Details**:
+- **Ingress Controller**: Implements Ingress rules and acts as a specialized load balancer.
+- **Routing**: Routes traffic based on URLs, headers, and other HTTP attributes.
 
-**Secrets**
+---
 
-Secrets are similar to ConfigMaps, but they are specifically designed to hold sensitive information like passwords, OAuth tokens, and SSH keys. They provide an extra layer of security by allowing you to store and manage sensitive information separately.
+## Object Management
 
-## Namespaces
+### Namespaces
 
-Namespaces are a way to divide cluster resources between multiple users (via resource quotas). They are useful for isolating environments like development, staging, and production, or for separating the resources of different teams.
+Namespaces provide isolation for cluster resources, useful for separating environments (e.g., dev, staging, production) or for managing resources by team.
 
-## Labels
+### Labels and Selectors
 
-Labels are key-value pairs attached to Kubernetes objects, such as Pods, Services, and Deployments. They are used to organize and categorize objects in the cluster. Labels are essential for managing resources and can be used to filter and select specific objects.
+Labels are key-value pairs attached to Kubernetes objects to categorize and organize resources. Selectors filter objects based on these labels.
 
-- **Example**: `app=nginx, environment=production, tier=frontend`
-- **Use Cases**:
-  - Distinguishing between environments (e.g., environment=staging vs. environment=production)
-  - Tracking application versions (e.g., version=v1)
-  - Categorizing components in multi-tier applications (e.g., tier=backend)
+**Types of Selectors**:
+- **Equality-Based**: Matches objects where the label equals a specified value (`app=nginx`).
+- **Set-Based**: Matches objects where the label is in a set of values (`env in (staging, production)`).
 
-## Selectors
+---
 
-Selectors are queries used to filter Kubernetes objects based on their labels. They allow you to target specific subsets of objects that match the criteria defined by the labels.
+## Workloads
 
-- **Label Selector**: The most common type, used to match objects with specific labels.
-  - Example: A Service might use the selector app=nginx to target all Pods with the label app=nginx.
-- **Types of Selectors**:
-  - **Equality-based**: Matches objects where the label key equals a specified value. Example: `app=nginx`
-  - **Set-based**: Matches objects where the label key is in a set of values or not in a set. Example: `env in (staging, production)`
+### Jobs
 
-Selectors are crucial for Kubernetes components like Services, Deployments, and Jobs, as they define how these resources interact with the objects in the cluster.
-
-## Jobs
-
-A Job in Kubernetes is used to manage short-lived, one-off tasks that need to be executed to completion. Unlike Deployments, which are meant to run continuously, Jobs ensure that a specified number of Pods successfully complete their tasks and then terminate.
-
-**Key Concepts**:
-
-- **Single-Run Jobs**: Executes a task once or until successful completion.
-- **Parallel Jobs**: Runs multiple Pods in parallel to complete a task faster or handle batch processing.
+Jobs are used to manage short-lived, one-off tasks that need to be executed to completion. They ensure a specified number of Pods successfully complete their tasks and then terminate.
 
 **Use Cases**:
+- **Database Migrations**: Handle schema updates or data processing tasks.
+- **Batch Processing**: Execute batch workloads that require completion.
 
-- **Data Processing**: Handling tasks like data processing or database migrations that need to run to completion.
-- **Batch Tasks**: Executing batch jobs that don’t need to run continuously.
+**Additional Details**:
+- **Single-Run Jobs**: Run a task once until successful completion.
+- **Parallel Jobs**: Execute multiple Pods in parallel to speed up processing.
 
-## StatefulSets
+### CronJobs
 
-Used for managing stateful applications. Unlike Deployments, StatefulSets maintain a sticky identity for each of their Pods and are used when you need to persist data across Pod restarts (e.g., databases).
+CronJobs schedule Jobs to run at specified intervals or times, similar to traditional cron scheduling.
 
-## DaemonSets
+**Use Cases**:
+- **Backups**: Perform periodic database or file backups.
+- **Reports**: Generate daily or weekly reports automatically.
 
-Ensures that a copy of a Pod runs on all (or some) nodes in the cluster. Useful for running background tasks like log collection or monitoring.
+### StatefulSets
 
-## CronJobs
+StatefulSets manage stateful applications that require persistent data storage or unique identities for each Pod. They ensure Pods maintain consistent network identities and storage across restarts.
 
-Similar to Jobs but scheduled to run at specified times or intervals. Ideal for periodic tasks like backups or report generation.
+**Use Cases**:
+- **Databases**: Applications like PostgreSQL or Cassandra.
+- **Distributed Systems**: Systems that rely on stable storage or networking.
 
-## Persistent Volumes (PVs) and Persistent Volume Claims (PVCs):
+**Additional Details**:
+- Each Pod in a StatefulSet has a stable hostname and persistent storage.
 
-- **Persistent Volumes**: Provide storage that can be used by Pods, separate from the lifecycle of the Pods.
-- **Persistent Volume Claims**: Requests for storage by a user, which can be fulfilled by a PV.
+### DaemonSets
 
-## RBAC (Role-Based Access Control)
+DaemonSets ensure a copy of a Pod runs on all (or selected) nodes. They are commonly used for background system tasks.
 
-A method for controlling access and permissions in a Kubernetes cluster. RBAC allows you to define what actions users and service accounts can perform.
+**Use Cases**:
+- **Monitoring**: Deploy logging or monitoring agents like Fluentd or Prometheus Node Exporter.
+- **Node Maintenance**: Handle tasks like cleanup or resource collection.
 
-## Network Policies
+---
 
-Used to control the network traffic between Pods, defining how Pods can communicate with each other and with other network endpoints.
+## Storage Management
 
-## Commands
+### Persistent Volumes (PVs)
 
-**Show namespaces**
+Persistent Volumes provide storage resources that are independent of the lifecycle of Pods. They are provisioned either statically or dynamically.
 
-```bash
-kubectl get namespaces
-```
+**Key Features**:
+- Decoupled from Pods to ensure data persists beyond Pod restarts.
+- Configured with access modes (e.g., ReadWriteOnce, ReadOnlyMany).
 
-**Show All Pods**
+### Persistent Volume Claims (PVCs)
 
-```bash
-kubectl get pods --all-namespaces
-```
+PVCs are requests for storage resources made by users. They bind to PVs and allow Pods to use the requested storage.
 
-**Show running pods in a namespace**
+**Key Features**:
+- Ensure Pods receive the required storage capacity and type.
+- Bind dynamically or statically to available PVs.
 
-```bash
-kubectl get pods -n {namespace}
-```
+---
 
-**Describe a Pod**
+## Security and Policies
 
-```bash
-kubectl describe pod {pod-name} -n {namespace}
-```
+### RBAC (Role-Based Access Control)
 
-**Show Services**
+RBAC controls access to resources in the cluster, ensuring users and services have only the permissions they need.
 
-```bash
-kubectl get services -n {namespace}
-```
+### Network Policies
 
-**Show Deployments**
+Network Policies control how Pods communicate with each other and external endpoints, improving security.
 
-```bash
-kubectl get deployments -n {namespace}
-```
-
-**Show Jobs**
-
-```bash
-kubectl get jobs -n {namespace}
-```
-
-**Show StatefulSets**
-
-```bash
-kubectl get statefulsets -n {namespace}
-```
-
-**Show DaemonSets**
-
-```bash
-kubectl get daemonsets -n {namespace}
-```
-
-**Port forwarding**
-
-```bash
-kubectl port-forward {service-name} -n {namespace} {target-port}:{port}
-```
-
-**Get Logs from a Pod**
-
-```bash
-kubectl logs {pod-name} -n {namespace}
-```
-
-**Execute a Command in a Pod**
-
-```bash
-kubectl exec -it {pod-name} -n {namespace} -- {command}
-```
-
-**Apply Configuration**
-
-```bash
-kubectl apply -f {file.yaml}
-```
-
-**Delete a Resource**
-
-```bash
-kubectl delete -f {file.yaml}
-```
-
-**Get Resource Usage**
-
-```bash
-kubectl top pods -n {namespace}
-```
-
-**Get Resource Usage**
-
-```bash
-kubectl cluster-info
-```
-
-**Get Events**
-
-```bash
-kubectl get events -n {namespace}
-```
-
-```bash
-kubectl get nodes
-```
+---
 
 ## Best Practices
 
-- **Resource Requests and Limits**: Always define resource requests and limits for your Pods to ensure fair resource allocation and to prevent a single Pod from consuming all resources on a node.
-- **Liveness and Readiness Probes**: Implement these probes to ensure that your application is running correctly and is ready to serve traffic.
-- **Avoid Running as Root**: Configure your containers to run as a non-root user to minimize security risks.
+- **Resource Management**: Define resource requests and limits for Pods to prevent resource contention.
+- **Probes**: Use liveness and readiness probes to monitor application health.
+- **Security**: Avoid running containers as root and use RBAC to manage access.
+
+---
+
+## Commands
+
+---
+
+### Cluster Management
+
+**Show Cluster Info**  
+```bash  
+kubectl cluster-info  
+```
+
+**Get Cluster Info in JSON or YAML**  
+```bash  
+kubectl cluster-info dump  
+```
+
+**List All Nodes**  
+```bash  
+kubectl get nodes  
+```
+
+**Show Current Context (Cluster/Namespace/User)**  
+```bash  
+kubectl config current-context  
+```
+
+**Switch Context**  
+```bash  
+kubectl config use-context {context-name}  
+```
+
+**View All Contexts**  
+```bash  
+kubectl config get-contexts  
+```
+
+---
+
+### Namespace Management
+
+**Show Namespaces**  
+```bash  
+kubectl get namespaces  
+```
+
+**Show Running Pods in a Namespace**  
+```bash  
+kubectl get pods -n {namespace}  
+```
+
+**Set a Default Namespace for Commands**  
+```bash  
+kubectl config set-context --current --namespace={namespace}  
+```
+
+---
+
+### Pods Management
+
+**List All Pods in All Namespaces**  
+```bash  
+kubectl get pods --all-namespaces  
+```
+
+**Show Running Pods with Wide Information**  
+```bash  
+kubectl get pods -o wide -n {namespace}  
+```
+
+**Describe a Pod**  
+```bash  
+kubectl describe pod {pod-name} -n {namespace}  
+```
+
+**Get Logs from a Pod**  
+```bash  
+kubectl logs {pod-name} -n {namespace}  
+```
+
+**View Pod Logs Continuously**  
+```bash  
+kubectl logs -f {pod-name} -n {namespace}  
+```
+
+**Execute a Command in a Pod**  
+```bash  
+kubectl exec -it {pod-name} -n {namespace} -- {command}  
+```
+
+**Delete a Pod**  
+```bash  
+kubectl delete pod {pod-name} -n {namespace}  
+```
+
+---
+
+### Workloads Management
+
+**List Deployments**  
+```bash  
+kubectl get deployments -n {namespace}  
+```
+
+**Scale a Deployment**  
+```bash  
+kubectl scale deployment {deployment-name} --replicas={number-of-replicas} -n {namespace}  
+```
+
+**Rollout Status of a Deployment**  
+```bash  
+kubectl rollout status deployment/{deployment-name} -n {namespace}  
+```
+
+**Undo a Deployment Rollout**  
+```bash  
+kubectl rollout undo deployment/{deployment-name} -n {namespace}  
+```
+
+**List Jobs**  
+```bash  
+kubectl get jobs -n {namespace}  
+```
+
+**List StatefulSets**  
+```bash  
+kubectl get statefulsets -n {namespace}  
+```
+
+**List DaemonSets**  
+```bash  
+kubectl get daemonsets -n {namespace}  
+```
+
+---
+
+### Services and Networking
+
+**List Services**  
+```bash  
+kubectl get services -n {namespace}  
+```
+
+**Port Forwarding**  
+```bash  
+kubectl port-forward {service-name} -n {namespace} {target-port}:{port}  
+```
+
+**List Events**  
+```bash  
+kubectl get events -n {namespace}  
+```
+
+**Show Cluster Events**  
+```bash  
+kubectl get events --all-namespaces  
+```
+
+---
+
+### Resource Management
+
+**Apply a Configuration**  
+```bash  
+kubectl apply -f {file.yaml}  
+```
+
+**Delete a Resource**  
+```bash  
+kubectl delete -f {file.yaml}  
+```
+
+**Dry Run Apply (Preview Changes)**  
+```bash  
+kubectl apply -f {file.yaml} --dry-run=client  
+```
+
+---
+
+### Debugging and Monitoring
+
+**Show Detailed Events for a Resource**  
+```bash  
+kubectl describe {resource-type}/{resource-name} -n {namespace}  
+```
+
+**Run a Debugging Pod**  
+```bash  
+kubectl run debug-pod --image=busybox --restart=Never -n {namespace}  
+```
+
+**Debug a Pod (Ephemeral Debug Container)**  
+```bash  
+kubectl debug pod/{pod-name} -n {namespace} --image=busybox  
+```
+
+**Get Resource Usage for Pods**  
+```bash  
+kubectl top pods -n {namespace}  
+```
+
+**Get Resource Usage for Nodes**  
+```bash  
+kubectl top nodes  
+```
+
 
 ## References
 
-- [Deploying ASP.NET Core applications to Kubernetes - Part 1](https://andrewlock.net/deploying-asp-net-core-applications-to-kubernetes-part-1-an-introduction-to-kubernetes/)
+- [Deploying ASP.NET Core Applications to Kubernetes - Part 1](https://andrewlock.net/deploying-asp-net-core-applications-to-kubernetes-part-1-an-introduction-to-kubernetes/)
