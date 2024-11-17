@@ -4,7 +4,7 @@
 - [Minikube](Minikube)
 - [Terraform](Terraform)
 - [Helm](Helm)
-- [Argo CD](Argo CD)
+- [Argo CD](ArgoCD)
 - [Argo Rollouts]()
 - [Argo Workflows]()
 - [Flux]()
