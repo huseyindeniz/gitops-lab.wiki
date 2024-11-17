@@ -1,5 +1,3 @@
-# Helm Notes
-
 ## What is Helm?
 
 Helm is a package manager for Kubernetes that simplifies the deployment and management of **applications** within a Kubernetes cluster. It allows you to define, install, and upgrade Kubernetes applications using Helm charts, which are packages of pre-configured Kubernetes resources.
