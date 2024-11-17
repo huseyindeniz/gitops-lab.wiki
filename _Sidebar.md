@@ -15,5 +15,5 @@
 - [Monitoring](Monitoring)
 - [Infra Testing](Infra-Testing)
 - [DAPR](DAPR)
-- [DDD](DDD)
+- [DDD + EF Core Code First](DDD-with-ef-core)
 - [BDD](BDD)
