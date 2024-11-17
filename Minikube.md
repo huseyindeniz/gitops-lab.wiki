@@ -1,5 +1,3 @@
-# Minikube Notes
-
 Minikube quickly sets up a local Kubernetes cluster on macOS, Linux, and Windows.
 
 ---
