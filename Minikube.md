@@ -186,3 +186,9 @@ minikube kubectl -- get pods
 **Notes**: 
 
 - Minikube on Windows does not support GPU functionality directly. However, running Minikube on WSL (Windows Subsystem for Linux) enables GPU support effectively.
+
+---
+
+## References
+
+- [Minikube Documentation](https://minikube.sigs.k8s.io/docs/)
