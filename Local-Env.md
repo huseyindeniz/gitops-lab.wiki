@@ -35,6 +35,12 @@ terraform apply
 
 This will install Argo CD, Argo Rollouts, Argo Workflows, Flux, Prometheus, Grafana
 
+To obtain Argo CD admin password, run the following in WSL console
+
+```bash
+terraform output argo_cd_wsl_admin_password
+```
+
 To access these applications, run the following in WSL console
 
 ```bash
