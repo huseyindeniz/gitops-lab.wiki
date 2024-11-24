@@ -118,3 +118,9 @@ uninstall
 ```bash
 ./hack/vpa-down.sh
 ```
+
+shrink vms on windows
+
+```ps
+Optimize-VHD -Path .\ext4.vhdx -Mode full 
+```
