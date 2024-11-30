@@ -121,3 +121,9 @@ shrink vms on windows
 ```ps
 Optimize-VHD -Path .\ext4.vhdx -Mode full 
 ```
+
+how to get wsl-cluster ca.pem file content
+
+```bash
+openssl s_client -connect wsl_cluster_network_ip:8443 -showcerts
+```
