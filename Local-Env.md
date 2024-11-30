@@ -1,4 +1,12 @@
-## Local setup notes
+## Local setup notes (TODO: update notes to reflect latest version)
+
+There are 2 clusters called local-cluster and wsl-cluster.
+
+wsl-cluster will be used for ai/ml workloads. local-cluster doesn't support gpu.
+
+applications on wsl-cluster will be managed by argocd which is installed on local-cluster.
+
+wsl-cluster is the external cluster in argocd.
 
 ### Step 1: Set the following domains on windows hosts file
 
@@ -14,13 +22,20 @@
 127.0.0.1 wf-stag-2.local
 ```
 
-### Step 2: Create the WSL Cluster
+### Step 2: Create wsl-cluster (cluster will be created via WSL minikube)
 
 Run the following in WSL console
 
 ```bash
 cd /scripts/wsl
 ./start-minikube.sh
+```
+
+And run the following for start yakd dashboard for wsl cluster. (I couldn't make minikube dashboard works at the same time in local-cluster and wsl-cluster. yakd dashboard is an alternate dashboard and works in this setup)
+
+
+```bash
+minikube service yakd-dashboard -n yakd-dashboard -p wsl-cluster'
 ```
 
 ### Step 3: terraform on WSL cluster
@@ -33,58 +48,34 @@ terraform init
 terraform apply
 ```
 
-This will install Argo CD, Argo Rollouts, Argo Workflows, Flux, Prometheus, Grafana
-
-To obtain Argo CD admin password, run the following in WSL console
-
-```bash
-terraform output argo_cd_wsl_admin_password
-```
-
-To access these applications, run the following in WSL console
-
-```bash
-minikube tunnel -p wsl-cluster
-```
-
-- Argo CD URL: http://argocd.wsl
-- Argo Workflows URL: http://argoworkflows.wsl
-- Prometheus URL: http://prometheus.wsl
-- Grafana URL: http://grafana.wsl
-
-Run the following for stopping the cluster (stop the tunnel if it's running)
-
 ```bash
 cd /scripts/wsl
 ./stop-minikube.sh
 ```
 
-TODO: update the following steps to reflect real local setup
+### Step 2: Create local-cluster (cluster will be created via windows minikube)
 
-### Step 2: Local Cluster (Windows)
-
-Create a k8s cluster
+Run the following for creating the local-cluster in windows ps
 
 ```bash
-minikube addons enable ingress
-minikube addons enable metrics-server
-minikube addons enable dashboard
+cd /scripts/wsl
+./start-minikube.sh
 ```
 
-### Step 3
-
-Start a tunnel (requests to localhost will be redirected to minikube)
+And run the following for install apps.
 
 ```bash
-minikube tunnel
-```
-
-### Step 4
-
-```bash
+cd /terraform/local
 terraform init
 terraform apply
 ```
+
+
+
+You can run the following for starting tunnel
+
+
+
 
 argo cd should be avaliable http://argocd.local
 and "admin" password could be retrieved by running
