@@ -1,4 +1,4 @@
-# Github Actions
+## Quick Intro
 
 - **Workflow**: A workflow is a collection of jobs that run based on a specific trigger. Conceptually, a workflow is a CI pipeline. Workflows are defined in YAML files.
 - **Runner**: A runner is a compute machine where workflows are executed. These can be GitHub-managed runners or custom runners.
