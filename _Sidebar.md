@@ -6,6 +6,7 @@
 - [Argo CD](Argo-CD)
 - [Argo Rollouts](Argo-Rollouts)
 - [Argo Workflows](Argo-Workflows)
+- [Github Actions](Github-Actions)
 - [Flux](Flux)
 - [Local Env](Local-Env)
 - [AKS (Azure)](AKS)
