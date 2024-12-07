@@ -5,5 +5,28 @@
 - **Job**: A job is set of steps that executes in a single runner workspace
 - **Step**: A step is the lowest unit of functionality for GitHub Actions. It can be a command, a script, a JavaScript file, a Dockerfile, or a community action.
 
+Sample Workflow
+
+```yaml
+name: Build Application Code
+
+on: [push]
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+      - name: Install libraries
+        run: pip install -r requirements.txt -t .
+
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+    ...
+```
 
 
