@@ -8,26 +8,33 @@
 Sample Workflow
 
 ```yaml
-name: Build Application Code
+name: Build Application Code # name of the workflow
 
-on: [push]
+on: [push] # trigger of the workflow
 
 jobs:
 
-  build:
-    runs-on: ubuntu-latest
-    steps:
+  build: # job name
+    runs-on: ubuntu-latest # runner
+    steps: # job steps
       - name: Check out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v2 # community action
       - name: Install libraries
-        run: pip install -r requirements.txt -t .
+        run: pip install -r requirements.txt -t . # command 
 
-  test:
-    runs-on: ubuntu-latest
-    needs: build
+  test: # job name
+    runs-on: ubuntu-latest # runner
+    needs: build # depends on the previous job
     steps:
     ...
 ```
 
 Community Actions => [Github Marketplace](https://github.com/marketplace)
+
+### Custom Runners
+
+You can use your runner by adding it to your repo. Instructions are under Settings>Actions/Runners
+
+When you start your runner, it listens your repo for triggers. When relevant event triggered it runs like other runners.
+
 
