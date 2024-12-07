@@ -38,3 +38,8 @@ You can use your runner by adding it to your repo. Instructions are under Settin
 When you start your runner, it listens your repo for triggers. When relevant event triggered it runs like other runners.
 
 
+---
+
+### Links
+
+- [Github Actions Documentation](https://docs.github.com/en/actions)
